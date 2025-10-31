@@ -3,6 +3,15 @@
  */
 import { create } from 'zustand'
 
+// Helper to generate sparkline data
+const generateSparkline = (baseValue, length = 24, variance = 5) => {
+  return Array.from({ length }, (_, i) => {
+    const trend = Math.sin(i / length * Math.PI) * variance
+    const noise = (Math.random() - 0.5) * variance
+    return Math.max(0, Math.floor(baseValue + trend + noise))
+  })
+}
+
 export const useSocStore = create((set, get) => ({
   // Connection status
   connected: false,
@@ -16,14 +25,46 @@ export const useSocStore = create((set, get) => ({
     threatCount: state.threatCount + 1,
   })),
 
+  // Sparkline data for stats cards
+  sparklines: {
+    threats: generateSparkline(15, 24, 5),
+    blocked: generateSparkline(43, 24, 8),
+    agents: Array(24).fill(6),
+    health: generateSparkline(98, 24, 3),
+  },
+
   // AI Agents
   agents: {
-    code_analyzer: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
-    threat_hunter: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
-    incident_responder: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
-    vulnerability_scanner: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
-    mantis_defense: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
-    network_monitor: { status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0 },
+    code_analyzer: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(25, 10, 5),
+      memoryHistory: generateSparkline(40, 10, 8)
+    },
+    threat_hunter: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(30, 10, 6),
+      memoryHistory: generateSparkline(35, 10, 7)
+    },
+    incident_responder: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(20, 10, 4),
+      memoryHistory: generateSparkline(30, 10, 6)
+    },
+    vulnerability_scanner: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(45, 10, 8),
+      memoryHistory: generateSparkline(50, 10, 10)
+    },
+    mantis_defense: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(35, 10, 7),
+      memoryHistory: generateSparkline(45, 10, 9)
+    },
+    network_monitor: {
+      status: 'idle', cpu: 0, memory: 0, tasks: 0, responseTime: 0,
+      cpuHistory: generateSparkline(28, 10, 5),
+      memoryHistory: generateSparkline(38, 10, 7)
+    },
   },
   updateAgent: (agent, data) => set((state) => ({
     agents: {
@@ -42,6 +83,8 @@ export const useSocStore = create((set, get) => ({
     apiCallsBurned: 0,
     costToAttacker: 0,
     defenseSuccessRate: 0,
+    dataSource: 'simulated',
+    recentAttacks: [],
   },
   updateMantisMetrics: (metrics) => set({ mantisMetrics: metrics }),
 

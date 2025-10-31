@@ -10,6 +10,18 @@ import json
 from datetime import datetime
 from typing import List, Dict
 import random
+import sys
+import os
+
+# Add parent directory to path for mantis_bridge import
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+try:
+    from mantis_bridge import get_mantis_bridge
+    MANTIS_AVAILABLE = True
+except ImportError:
+    MANTIS_AVAILABLE = False
+    print("Warning: Mantis bridge not available, using simulated data")
 
 app = FastAPI(
     title="AI-SOC API",
@@ -101,19 +113,22 @@ async def generate_agent_updates():
 
 # Mantis defense metrics
 async def generate_mantis_metrics():
-    """Generate Mantis defense statistics"""
+    """Generate Mantis defense statistics from real data or fallback to simulation"""
     while True:
-        metrics = {
-            "attacks_detected": random.randint(0, 5),
-            "attacks_blocked": random.randint(0, 4),
-            "llm_attacks": random.randint(0, 3),
-            "human_attacks": random.randint(0, 2),
-            "tarpit_active": random.choice([True, False]),
-            "api_calls_burned": random.randint(100, 500),
-            "cost_to_attacker": round(random.uniform(1, 10), 2),
-            "defense_success_rate": round(random.uniform(0.65, 0.95), 2),
-            "timestamp": datetime.utcnow().isoformat()
-        }
+        if MANTIS_AVAILABLE:
+            try:
+                bridge = get_mantis_bridge()
+                if bridge.is_available():
+                    # Get real Mantis data
+                    metrics = bridge.get_stats()
+                else:
+                    # Fallback to simulation
+                    metrics = generate_simulated_mantis_metrics()
+            except Exception as e:
+                print(f"Error fetching Mantis data: {e}")
+                metrics = generate_simulated_mantis_metrics()
+        else:
+            metrics = generate_simulated_mantis_metrics()
 
         await manager.broadcast({
             "type": "mantis_metrics",
@@ -121,6 +136,22 @@ async def generate_mantis_metrics():
         })
 
         await asyncio.sleep(random.uniform(5, 10))
+
+
+def generate_simulated_mantis_metrics():
+    """Generate simulated Mantis metrics for demo"""
+    return {
+        "attacks_detected": random.randint(0, 5),
+        "attacks_blocked": random.randint(0, 4),
+        "llm_attacks": random.randint(0, 3),
+        "human_attacks": random.randint(0, 2),
+        "tarpit_active": random.choice([True, False]),
+        "api_calls_burned": random.randint(100, 500),
+        "cost_to_attacker": round(random.uniform(1, 10), 2),
+        "defense_success_rate": round(random.uniform(0.65, 0.95), 2),
+        "timestamp": datetime.utcnow().isoformat(),
+        "data_source": "simulated"
+    }
 
 @app.get("/")
 async def root():

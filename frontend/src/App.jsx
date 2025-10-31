@@ -4,7 +4,7 @@
 import React, { useEffect } from 'react'
 import { wsService } from './services/websocket'
 import { useSocStore } from './stores/socStore'
-import Dashboard from './components/Dashboard'
+import EnhancedDashboard from './components/EnhancedDashboard'
 import './index.css'
 
 function App() {
@@ -58,6 +58,8 @@ function App() {
         apiCallsBurned: metrics.api_calls_burned,
         costToAttacker: metrics.cost_to_attacker,
         defenseSuccessRate: metrics.defense_success_rate,
+        dataSource: metrics.data_source || 'simulated',
+        recentAttacks: metrics.recent_attacks || [],
       })
     })
 
@@ -74,8 +76,8 @@ function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-soc-bg text-gray-100">
-      <Dashboard />
+    <div className="min-h-screen bg-background text-foreground">
+      <EnhancedDashboard />
     </div>
   )
 }
